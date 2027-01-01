@@ -1,0 +1,13 @@
+# Nada de segredos/artefatos locais no contexto do build.
+# O .env.example ENTRA no contexto: o Dockerfile o copia como .env (defaults). O painel do Railway vence.
+.env
+.env.*
+!.env.example
+node_modules
+dist
+logs
+coverage
+.git
+.claude
+*.log
+tsconfig.build.tsbuildinfo

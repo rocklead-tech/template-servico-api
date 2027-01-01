@@ -1,0 +1,29 @@
+{{> cabecalho titulo="Parâmetros"}}
+<h1>Parâmetros {{#if aplicativo}}do aplicativo {{aplicativo.nome}}{{else}}globais{{/if}}</h1>
+<p class="sub">{{#if aplicativo}}Valem só para {{aplicativo.nome}} e vencem os globais. Em branco: vale o global, o ambiente ou o padrão.{{else}}Valem para todos os aplicativos que não tiverem o próprio valor. Em branco: vale o ambiente (painel do Railway) ou o padrão.{{/if}} Credenciais nunca aparecem: só o final.</p>
+{{#if sucesso}}<div class="alerta ok">{{sucesso}}</div>{{/if}}{{#if erro}}<div class="alerta erro">{{erro}}</div>{{/if}}{{#if aviso}}<div class="alerta aviso">{{aviso}}</div>{{/if}}
+<form method="POST" action="/paginas/parametros{{#if aplicativo}}?aplicativo={{aplicativo.id}}{{/if}}">
+{{#each grupos}}
+<div class="cartao"><h2>{{titulo}}</h2><p class="ajuda">{{descricao}}</p>
+{{#each parametros}}
+<div class="linha">
+  <div><label for="p-{{chave}}">{{rotulo}}</label><div class="ajuda">{{descricao}}</div>
+    <div class="ajuda"><span class="selo {{#if (eq origem 'vazio')}}aviso{{/if}}">{{origem}}</span> <code>{{chave}}</code> {{#if atualizadoPor}}· por {{atualizadoPor}} em {{dataHora atualizadoEm}}{{/if}}</div></div>
+  <div>
+    {{#if (eq tipo 'opcoes')}}
+      <select id="p-{{chave}}" name="{{chave}}">{{#each opcoes}}<option value="{{valor}}" {{#if (eq valor ../valor)}}selected{{/if}}>{{rotulo}}</option>{{/each}}</select>
+    {{else if (eq tipo 'segredo')}}
+      <input id="p-{{chave}}" type="password" name="{{chave}}" autocomplete="new-password" placeholder="{{#if mascara}}{{mascara}} (digite para trocar){{else}}Não configurado. Cole o valor aqui{{/if}}">
+    {{else}}
+      <input id="p-{{chave}}" type="text" name="{{chave}}" value="{{valor}}" placeholder="{{#if padrao}}Padrão: {{padrao}}{{/if}}">
+    {{/if}}
+    <div class="ajuda">{{#if unidade}}{{unidade}}. {{/if}}{{#if min}}Mínimo {{min}}. {{/if}}{{#if max}}Máximo {{max}}. {{/if}}{{mensagemFormato}}</div>
+    <label class="ajuda" style="font-weight:400"><input type="checkbox" name="limpar_{{chave}}" value="1"> tirar o valor deste nível</label>
+  </div>
+</div>
+{{/each}}
+</div>
+{{/each}}
+<div class="acoes"><button class="botao">Salvar</button>{{#if aplicativo}}<a class="botao sec" href="/paginas/aplicativos">Voltar</a>{{/if}}</div>
+</form>
+</main></body></html>

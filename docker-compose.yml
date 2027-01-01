@@ -1,0 +1,50 @@
+# `docker compose up -d postgres`: só o banco (o serviço roda com `npm run start:dev`).
+# `docker compose up -d --build`: banco e serviço; o serviço roda as migrations e sobe em http://localhost:3030.
+name: servico-template
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: servico_template
+    ports:
+      - "5450:5432"
+    volumes:
+      - dados-servico-template:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d servico_template"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  app:
+    build: .
+    ports:
+      - "3030:3030"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      NODE_ENV: development
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_SCHEMA: rocklead_template
+    # Cria o schema, roda as migrations pelo CLI compilado e sobe o serviço.
+    command:
+      - sh
+      - -c
+      - >-
+        node dist/shared/database/criar-schema.js &&
+        node node_modules/typeorm/cli.js migration:run -d dist/shared/database/data-source.js &&
+        exec node dist/main.js
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3030/health >/dev/null || exit 1"]
+      interval: 10s
+      timeout: 5s
+      start_period: 30s
+      retries: 6
+
+volumes:
+  dados-servico-template:

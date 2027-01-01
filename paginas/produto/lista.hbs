@@ -1,0 +1,28 @@
+{{> cabecalho titulo="Produtos"}}
+<h1>Produtos</h1>
+<div class="alerta aviso"><strong>Exemplo do template.</strong> Este módulo existe só como modelo: o projeto novo cria o próprio módulo e apaga o <code>produto</code>.</div>
+<p class="sub">Somente leitura: o cadastro é feito pelo projeto, pela API <code>/api/produtos</code>. {{numero total}} produto(s) no filtro.</p>
+<form method="GET" action="/paginas/produtos" class="cartao filtro-painel">
+  <div><label for="aplicativo">Aplicativo</label><select id="aplicativo" name="aplicativo">{{#each aplicativos}}<option value="{{id}}" {{#if (eq id ../aplicativoId)}}selected{{/if}}>{{nome}}</option>{{/each}}</select></div>
+  <div><label for="busca">Nome ou código</label><input id="busca" type="text" name="busca" value="{{busca}}" maxlength="120"></div>
+  <div><label for="situacao">Situação</label><select id="situacao" name="situacao"><option value="">Todas</option>{{#each situacoes}}<option value="{{this}}" {{#if (eq this ../situacao)}}selected{{/if}}>{{this}}</option>{{/each}}</select></div>
+  <div class="acoes"><button class="botao">Filtrar</button></div>
+</form>
+<div class="cartao" style="padding:0"><table>
+<thead><tr><th>Código</th><th>Nome</th><th>Preço</th><th>Situação</th><th>Atualizado em</th></tr></thead><tbody>
+{{#each produtos}}
+<tr>
+  <td><code>{{codigo}}</code></td>
+  <td><strong>{{nome}}</strong>{{#if descricao}}<div class="ajuda">{{descricao}}</div>{{/if}}</td>
+  <td>{{moeda preco}}</td>
+  <td><span class="selo {{#if (eq situacao "ATIVO")}}ok{{else}}aviso{{/if}}">{{situacao}}</span></td>
+  <td>{{dataHora atualizadoEm}}</td>
+</tr>
+{{else}}<tr><td colspan="5" class="ajuda" style="text-align:center;padding:24px">Nenhum produto neste filtro.</td></tr>{{/each}}
+</tbody></table></div>
+<div class="acoes">
+  {{#if anterior}}<a class="botao sec" href="/paginas/produtos?{{anterior}}">Anterior</a>{{/if}}
+  <span class="ajuda">Página {{pagina}}</span>
+  {{#if proxima}}<a class="botao sec" href="/paginas/produtos?{{proxima}}">Próxima</a>{{/if}}
+</div>
+</main></body></html>

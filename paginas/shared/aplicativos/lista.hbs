@@ -1,0 +1,26 @@
+{{> cabecalho titulo="Aplicativos"}}
+<h1>Aplicativos</h1>
+<p class="sub">Projetos que usam este serviço. Cada um tem a própria chave de integração (cabeçalho X-Api-Key), que vale para todos os módulos, e os próprios parâmetros. O cadastro do projeto (situação, usuários, perfis) é do servico-autenticacao.</p>
+{{#if erro}}<div class="alerta erro">{{erro}}</div>{{/if}}
+<div class="cartao" style="padding:0"><table>
+<thead><tr><th>Nome</th><th>UUID</th><th>Chave</th><th>Ações</th></tr></thead><tbody>
+{{#each aplicativos}}
+<tr>
+  <td><strong>{{nome}}</strong></td>
+  <td><code>{{uuid}}</code></td>
+  <td>{{#if chavePrefixo}}<code>{{chavePrefixo}}…</code><div class="ajuda">gerada em {{dataHora chaveGeradaEm}}</div>{{else}}<span class="selo aviso">sem chave</span>{{/if}}</td>
+  <td class="acoes">
+    <a class="botao sec" href="/paginas/parametros?aplicativo={{id}}">Parâmetros</a>
+    {{#if chaveNoAmbiente}}<span class="selo ok" title="Para trocar: mude a variável aqui e no projeto que chama, e reinicie">chave no ambiente: {{chaveNoAmbiente}}</span>{{else}}<form method="POST" action="/paginas/aplicativos/{{id}}/chave" onsubmit="return confirm('{{#if chavePrefixo}}A chave atual deixa de valer na hora. {{/if}}Gerar uma chave nova para {{nome}}?')"><button class="botao sec">{{#if chavePrefixo}}Trocar chave{{else}}Gerar chave{{/if}}</button></form>{{/if}}
+  </td>
+</tr>
+{{#if detalhes.length}}<tr><td colspan="4">{{#each detalhes}}<div class="ajuda">{{texto}}{{#if codigo}} <code>{{codigo}}</code>{{/if}}</div>{{#if acao}}<form method="POST" action="{{acao.url}}"{{#if acao.confirmar}} onsubmit="return confirm('{{acao.confirmar}}')"{{/if}}><button class="botao sec">{{acao.rotulo}}</button></form>{{/if}}{{/each}}</td></tr>{{/if}}
+{{else}}<tr><td colspan="4" class="ajuda" style="text-align:center;padding:24px">Nenhum aplicativo.</td></tr>{{/each}}
+</tbody></table></div>
+<div class="cartao"><h2>Novo aplicativo</h2><p class="ajuda">Se o projeto já existe no servico-autenticacao, use o mesmo UUID dele.</p>
+<form method="POST" action="/paginas/aplicativos" class="grade">
+  <div><label for="nome">Nome</label><input id="nome" type="text" name="nome" value="{{form.nome}}" required maxlength="120"></div>
+  <div><label for="uuid">UUID (opcional)</label><input id="uuid" type="text" name="uuid" value="{{form.uuid}}" placeholder="gerado se vazio"></div>
+  <div class="cheia"><button class="botao">Criar aplicativo</button></div>
+</form></div>
+</main></body></html>
